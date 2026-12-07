@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="衡定：规则之外——中文浏览器 3D 推理博弈游戏第一章原型。" />
+  <meta name="theme-color" content="#0a0809" />
+  <title>衡定：规则之外 · MVP</title>
+</head>
+<body>
+  <div id="app">
+    <div id="hud" class="hidden">
+      <div id="hud-left">
+        <div class="chip" id="ui-cash">现金 0</div>
+        <div class="chip" id="ui-debt">债务 0</div>
+        <div class="chip" id="ui-quest">任务 —</div>
+        <div class="chip" id="ui-clue">线索 0</div>
+      </div>
+      <div id="hud-right">
+        <div class="chip" id="ui-place">旧城区 · 窄巷</div>
+        <div class="chip" id="ui-stress">压力 0</div>
+      </div>
+      <div id="prompt"></div>
+      <div id="keys">WASD 移动 · 鼠标视角 · E 互动 · Esc 暂停 · F5 存档</div>
+      <div id="stress-bar"><div id="stress-fill"></div></div>
+    </div>
+
+    <div id="banner" class="banner"></div>
+
+    <div id="dialogue">
+      <div><span id="dlg-name"></span><span id="dlg-persona"></span></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-choices"></div>
+    </div>
+
+    <div id="gamble">
+      <div class="gamble-panel">
+        <h2 id="g-title">少数决断</h2>
+        <div id="g-rules" class="muted"></div>
+        <div class="reason" id="g-status"></div>
+        <div class="btn-row" style="align-items:center">
+          <label>你的数字 <input id="g-num" type="number" min="0" max="100" value="50" /></label>
+          <label><input id="g-fake" type="checkbox" /> 伪造公示为 <input id="g-fake-num" type="number" min="0" max="100" value="50" disabled /></label>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="g-submit">提交本轮</button>
+          <button type="button" class="btn secondary" id="g-hint">提示</button>
+          <button type="button" class="btn secondary" id="g-abort">放弃离场</button>
+        </div>
+        <div class="log" id="g-log"></div>
+        <div id="g-scores" class="chip" style="display:inline-block;margin-top:.4rem"></div>
+      </div>
+    </div>
+
+    <div id="screen-title" class="overlay">
+      <div class="panel" style="text-align:center">
+        <h1>衡定</h1>
+        <h2>规则之外</h2>
+        <p class="muted">心理博弈 · 规则破解 · 地下裁决 · Phase 1 MVP</p>
+        <p class="reason" style="text-align:left">看懂规则只是入场券——真正的胜负，发生在对手以为你已经输了的那一刻。</p>
+        <p style="text-align:left">你欠下巨额债务。衡定会外围用一场「少数决断」决定你的去留。<br>
+        调查、对话、识破省略与谎言，再用漏洞翻盘。</p>
+        <p class="muted">桌面键鼠 · WASD + 鼠标锁定</p>
+        <p id="startup-error" class="reason" role="alert" hidden></p>
+        <div class="btn-row" style="justify-content:center">
+          <button type="button" class="btn" id="btn-new">新开第一章</button>
+          <button type="button" class="btn secondary" id="btn-load">读取存档</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-pause" class="overlay hidden">
+      <div class="panel" style="text-align:center">
+        <h2>暂停</h2>
+        <div class="btn-row" style="justify-content:center">
+          <button type="button" class="btn" id="btn-resume">继续</button>
+          <button type="button" class="btn secondary" id="btn-save">存档</button>
+          <button type="button" class="btn secondary" id="btn-title">回标题</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-result" class="overlay hidden">
+      <div class="panel">
+        <h2 id="res-title">结算</h2>
+        <div class="reason" id="res-body"></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-res-cont">继续探索</button>
+          <button type="button" class="btn secondary" id="btn-res-retry">再赌一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
