@@ -40,7 +40,7 @@ export function createPlayer(camera, getColliders) {
       this.canvas = el;
     },
     lock() {
-      (this.canvas || document.body).requestPointerLock?.();
+      return (this.canvas || document.body).requestPointerLock?.();
     },
     setLocked(v) {
       locked = v;

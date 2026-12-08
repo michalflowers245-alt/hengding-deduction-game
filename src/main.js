@@ -15,7 +15,7 @@ import { NPCS, QUEST } from './data/content.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore();
-const FX = createAudio();
+const FX = createAudio(() => banner('浏览器未启用音频；游戏仍可继续。'));
 const input = createInput();
 
 let scene, camera, renderer, player, district;
@@ -41,6 +41,21 @@ function banner(msg) {
   el.classList.add('show');
   clearTimeout(bannerT);
   bannerT = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function lockPlayerPointer() {
+  if (!player?.canvas || typeof player.canvas.requestPointerLock !== 'function') {
+    banner('当前浏览器不支持鼠标锁定，无法用鼠标转动视角。');
+    return;
+  }
+  try {
+    const request = player.lock();
+    if (request && typeof request.catch === 'function') {
+      request.catch(() => banner('浏览器未授予鼠标锁定。请点击场景重试；如果浏览器不支持指针锁定，鼠标视角不可用。'));
+    }
+  } catch {
+    banner('鼠标锁定失败。请点击场景重试，或检查浏览器的指针锁定权限。');
+  }
 }
 
 function refreshHUD() {
@@ -107,7 +122,7 @@ function startExplore(fromSave) {
   else player.setPos(S.pos.x, S.pos.z);
   refreshHUD();
   banner('旧城区窄巷。找到沈陌，或先调查。');
-  setTimeout(() => player.lock(), 120);
+  lockPlayerPointer();
 }
 
 function nearestInteract() {
@@ -249,7 +264,7 @@ function closeDialogue() {
   $('dialogue').classList.remove('active');
   store.set({ phase: 'explore' });
   refreshHUD();
-  player.lock();
+  lockPlayerPointer();
 }
 
 function pickupClue() {
@@ -404,7 +419,7 @@ function bindUI() {
   $('btn-resume').onclick = () => {
     paused = false;
     $('screen-pause').classList.add('hidden');
-    if (store.get().phase === 'explore') player.lock();
+    if (store.get().phase === 'explore') lockPlayerPointer();
   };
   $('btn-save').onclick = () => {
     store.patch((s) => {
@@ -451,7 +466,7 @@ function bindUI() {
     addStress(store.get(), 8);
     banner('你退出赌局。沈陌冷笑：逃跑也记账。');
     refreshHUD();
-    player.lock();
+    lockPlayerPointer();
   };
 
   window.addEventListener('keydown', (e) => {
@@ -465,7 +480,7 @@ function bindUI() {
         paused = !paused;
         $('screen-pause').classList.toggle('hidden', !paused);
         if (paused) document.exitPointerLock?.();
-        else player.lock();
+        else lockPlayerPointer();
       }
     }
     if (e.code === 'F5') {
@@ -485,7 +500,7 @@ function bindUI() {
   renderer?.domElement?.addEventListener('click', () => {
     if (store.get().phase === 'explore' && !paused) {
       FX.unlock();
-      player.lock();
+      lockPlayerPointer();
     }
   });
 
